@@ -1,0 +1,249 @@
+Bahut accha — ab hum **Step 1: AWS Fundamentals** ko **bilkul detail me samjhenge**, jaise ek beginner se ek confident AWS Data Engineer banne ke liye samajhna chahiye 🔥
+
+Yeh **foundation step** sabse important hai, kyunki yahi AWS ke environment, security aur access model ka base banata hai.
+Chalo ek ek topic ko real examples ke sath breakdown karte hain 👇
+
+---
+
+## 🩵 **Step 1: AWS Fundamentals (Strong Foundation)**
+
+### 🎯 **Goal:**
+
+AWS ka environment samajhna — accounts, regions, permissions, and basic compute/storage services.
+
+---
+
+## 🧭 **1. AWS Overview**
+
+**👉 Purpose:** AWS ka structure aur working model samajhna.
+
+### 🔹 Key Concepts:
+
+| Concept                    | Explanation                                                                |
+| -------------------------- | -------------------------------------------------------------------------- |
+| **AWS Account**            | Tumhara personal workspace jahan tum services use karte ho.                |
+| **Region**                 | Physical location jahan AWS data centers hain (e.g., Mumbai = ap-south-1). |
+| **Availability Zone (AZ)** | Region ke andar multiple data centers (e.g., ap-south-1a, ap-south-1b).    |
+| **Global Services**        | Services jo ek region tak limited nahi hote (e.g., IAM, CloudFront).       |
+| **Regional Services**      | Services jo region-specific hote hain (e.g., EC2, S3, Glue).               |
+
+### 🌍 Example:
+
+Suppose tum Mumbai region (ap-south-1) me kaam kar rahe ho.
+Agar tum Glue Job create karte ho, to wo sirf usi region ke S3 bucket ke data ko access kar sakta hai.
+Agar S3 bucket US region me hai — to Glue Job run nahi karega ❌ (region mismatch error).
+
+### 🧠 Interview Tip:
+
+> “Explain difference between Region and Availability Zone.”
+> “Why is it important to keep all data services in the same region?”
+
+### �� Free Resource:
+
+🎥 YouTube: [AWS Cloud Practitioner Essentials (Full Course)](https://www.youtube.com/watch?v=ulprqHHWlng)
+📄 Docs: [AWS Global Infrastructure](https://aws.amazon.com/about-aws/global-infrastructure/)
+
+---
+
+## 🧑‍💻 **2. IAM (Identity & Access Management)**
+
+**👉 Purpose:** Ye AWS ka “security gatekeeper” hai — har service ke liye permission yahan se milti hai.
+
+### 🔹 Key Concepts:
+
+| Concept    | Explanation                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| **User**   | Individual account jise console/CLI access hota hai.                                         |
+| **Group**  | Similar users ka set jinko same permission deni ho.                                          |
+| **Role**   | Temporary identity jo ek service ya user adopt kar sakta hai (common for Glue, EC2, Lambda). |
+| **Policy** | JSON document jisme permissions likhe hote hain (Allow/Deny).                                |
+
+### 🔐 Example 1:
+
+Tumhara Glue Job S3 se data read kar raha hai.
+Us Glue Job ko access tabhi milega jab tumne uske **IAM Role** me ye policy attach ki ho 👇
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::my-data-bucket/*"
+    }
+  ]
+}
+```
+
+🧩 **Explanation:**
+
+* `Effect: Allow` → permission dena
+* `Action` → kya kar sakta hai (read/write)
+* `Resource` → kis bucket/object pe
+
+Agar ye permission missing ho, to Glue Job fail karega with **“Access Denied”** error.
+
+---
+
+### 🔹 Trust Relationship (important for Glue/Lambda)
+
+IAM Role ke sath ek **trust relationship** define hoti hai jisme likha hota hai *kaun is role ko assume kar sakta hai*.
+
+Example:
+
+```json
+{
+  "Effect": "Allow",
+  "Principal": { "Service": "glue.amazonaws.com" },
+  "Action": "sts:AssumeRole"
+}
+```
+
+👉 Ye bolta hai ki **AWS Glue service** is role ko use kar sakti hai.
+
+---
+
+### 🧠 Interview Tip:
+
+> “What is the difference between IAM Role and IAM User?”
+> “What happens if a Glue Job doesn’t have S3 access in its IAM Role?”
+
+### 📘 Free Resource:
+
+📄 Docs: [AWS IAM Documentation](https://docs.aws.amazon.com/iam/latest/UserGuide/introduction.html)
+
+---
+
+## 🪣 **3. S3 (Simple Storage Service)**
+
+**👉 Purpose:** Ye AWS ka Data Lake hai — yahan tum saara raw, processed, aur curated data store karte ho.
+
+### 🔹 Key Concepts:
+
+| Concept              | Description                                                        |
+| -------------------- | ------------------------------------------------------------------ |
+| **Bucket**           | Folder jahan tum data rakhte ho                                    |
+| **Object**           | Actual file (CSV, Parquet, JSON etc.)                              |
+| **Key**              | Object ka full path (`data/2025/11/sales.csv`)                     |
+| **Versioning**       | Same file ke multiple versions track karne ke liye                 |
+| **Lifecycle Policy** | Data ko automatic delete ya Glacier me move karna                  |
+| **Storage Classes**  | Standard, IA (Infrequent Access), Glacier etc. (cost optimization) |
+
+---
+
+### 🧩 **Example 1: Bucket Structure**
+
+```
+s3://my-company-data/
+    ├── raw/
+    │   └── sales_2025_11.csv
+    ├── cleaned/
+    │   └── sales_cleaned.parquet
+    └── reports/
+        └── sales_summary.json
+```
+
+### 🧩 **Example 2: Lifecycle Rule**
+
+“Move files older than 30 days to Glacier.”
+
+* Go to bucket → Management tab → Lifecycle rule → Add rule
+* Condition: `Age > 30 days`
+* Action: Move to Glacier Deep Archive
+
+🧠 Interview Tip:
+
+> “How can you optimize cost for S3 storage?”
+> “What is the difference between S3 Standard and Glacier?”
+
+---
+
+### 📘 Free Resource:
+
+🎥 [AWS S3 Full Tutorial – Tech With Lucy](https://www.youtube.com/watch?v=6eHNVvSFXa8)
+📄 [AWS S3 Official Docs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html)
+
+---
+
+## 🖥️ **4. EC2 (Elastic Compute Cloud)**
+
+**👉 Purpose:** Virtual machine (server) jahan tum scripts, tools ya Spark jobs run kar sakte ho.
+
+### 🔹 Key Concepts:
+
+| Concept                        | Description                                  |
+| ------------------------------ | -------------------------------------------- |
+| **Instance**                   | Virtual server                               |
+| **AMI (Amazon Machine Image)** | Preconfigured OS images (Linux, Ubuntu etc.) |
+| **Instance Type**              | Size (CPU, RAM) — e.g., t2.micro, m5.large   |
+| **Key Pair**                   | SSH connection ke liye authentication        |
+| **Security Group**             | Firewall rules (allow/deny ports)            |
+
+---
+
+### 🧩 **Example: Launch an EC2 Instance**
+
+1. Go to EC2 Console → “Launch Instance”
+
+2. Choose OS → Ubuntu
+
+3. Instance type: t2.micro (Free Tier)
+
+4. Create Key Pair → Download `.pem`
+
+5. Connect via SSH:
+
+   ```bash
+   ssh -i my-key.pem ubuntu@ec2-13-232-11-5.ap-south-1.compute.amazonaws.com
+   ```
+
+6. Install Python:
+
+   ```bash
+   sudo apt update && sudo apt install python3 -y
+   ```
+
+---
+
+### 🧩 **Example: Run AWS CLI on EC2**
+
+Install AWS CLI and upload a file:
+
+```bash
+aws configure
+aws s3 cp data.csv s3://my-bucket/
+```
+
+�� Interview Tip:
+
+> “Why do data engineers use EC2?”
+> “Difference between EC2 and Lambda?”
+
+---
+
+### 📘 Free Resource:
+
+🎥 [AWS EC2 Tutorial (YouTube)](https://www.youtube.com/watch?v=U9x6z2YfziM)
+📄 [AWS EC2 Docs](https://docs.aws.amazon.com/ec2/)
+
+---
+
+## ✅ **Summary: What You Should Be Able to Do After Step 1**
+
+By the end of this step, tumhe ye sab aana chahiye:
+
+| Skill                           | Real Example                                  |
+| ------------------------------- | --------------------------------------------- |
+| ✅ IAM Role create karna         | Glue ko S3 access dena                        |
+| ✅ S3 bucket create + versioning | Raw/Processed/Curated folder structure banana |
+| ✅ EC2 instance launch karna     | Simple Python script run karna                |
+| ✅ CLI se file upload            | `aws s3 cp` commands                          |
+| ✅ Lifecycle & cost optimization | Glacier storage class use karna               |
+
+---
+
+Agar chaho to main **Step 2: Data Storage Layer** bhi isi tarah deep explanation ke sath bta du —
+S3, Redshift, RDS, Aurora, DynamoDB, aur data lake architecture ke real examples ke sath.
+Kya next Step 2 ka detailed breakdown du?
+
